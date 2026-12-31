@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const target = document.querySelector(link.getAttribute('href'));
+      const href = link.getAttribute('href');
+      const target = href === '#' ? document.body : document.querySelector(href);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' });
         // Close mobile menu if open
@@ -76,6 +77,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fadeElements.forEach(el => observer.observe(el));
 
+  // ---- Keyboard access for cards ----
+  document.querySelectorAll('.project-card, .certificate-card[data-cert-img]').forEach(card => {
+    card.tabIndex = 0;
+    card.addEventListener('keydown', e => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); card.click(); }
+    });
+  });
+
   // ---- Project Modals ----
   const projectCards = document.querySelectorAll('.project-card');
   const modalOverlays = document.querySelectorAll('.modal-overlay');
@@ -130,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   certCards.forEach(card => {
     card.addEventListener('click', () => {
-      const imgSrc = card.getAttribute('data-cert-img');
+      const imgSrc = card.querySelector('img').getAttribute('src');
       if (imgSrc && certLightboxImg && certLightbox) {
         certLightboxImg.src = imgSrc;
         certLightbox.classList.add('active');
